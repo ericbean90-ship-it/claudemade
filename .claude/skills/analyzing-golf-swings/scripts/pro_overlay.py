@@ -106,6 +106,7 @@ def placement(v):
         M[1, 2] = foot_y(u) - g * foot_y(m)
         print(f"{v}: background match failed ({inl} inliers) -> scaled by leg length x{g:.3f}. "
               f"Different bay? The pro's real size relative to the user is approximate.")
+        SAME_BAY[v] = False
     else:
         g = float(np.hypot(M[0, 0], M[1, 0]))
         rot = float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
@@ -129,7 +130,9 @@ def placement(v):
     return M, float(dx)
 
 
+SAME_BAY = {}
 PLACE = {v: placement(v) for v in VIEWS}
+LABEL = "레슨 프로 · 같은 타석 촬영" if all(SAME_BAY.get(v, True) for v in VIEWS) else "레슨 프로 · 다른 타석 (크기 근사)"
 print("next-bay dx", {v: round(PLACE[v][1], 1) for v in PLACE})
 
 
@@ -191,8 +194,8 @@ def annotate(img, i, title, slow=False):
     ph = phase_name(i)
     tw = d.textlength(ph, font=fB[17])
     d.text((w - tw - 10, 5), ph, font=fB[17], fill=(255, 235, 80, 255))
-    d.rectangle([6, 36, 176, 58], fill=(0, 0, 0, 130))
-    d.text((14, 40), "레슨 프로 · 같은 타석 촬영", font=fR[12], fill=(255, 255, 255, 255))
+    d.rectangle([6, 36, 26 + d.textlength(LABEL, font=fR[12]), 58], fill=(0, 0, 0, 130))
+    d.text((14, 40), LABEL, font=fR[12], fill=(255, 255, 255, 255))
     if slow:
         d.rectangle([w - 92, 36, w - 6, 58], fill=(200, 40, 40, 200))
         d.text((w - 84, 39), "슬로우 x0.4", font=fB[14], fill=(255, 255, 255, 255))
